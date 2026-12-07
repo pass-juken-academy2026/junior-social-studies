@@ -10,6 +10,7 @@ if (topicNames.size !== db.topics.length) throw new Error('Topic names must be u
 const counts = new Map([...topicNames].map(name => [name, 0]));
 const prompts = new Set();
 const formats = {choice:0, tf:0, fill:0};
+const difficultyCounts = new Map([['基礎',0],['標準',0],['応用',0]]);
 const levels = {基礎:0, 標準:0, 応用:0};
 const answerPositions = [0,0,0,0];
 let passageCount = 0;
@@ -25,6 +26,8 @@ for (const [index, q] of db.questions.entries()) {
   prompts.add(normalized);
   if (!Object.hasOwn(levels, q.level)) { console.error(where + ': difficulty level must be 基礎, 標準, or 応用'); failures++; }
   else levels[q.level]++;
+  if (!difficultyCounts.has(q.difficulty)) { console.error(where + ': difficulty must be 基礎, 標準, or 応用'); failures++; }
+  else difficultyCounts.set(q.difficulty, difficultyCounts.get(q.difficulty) + 1);
   const type = q.type || 'choice';
   if (!Object.hasOwn(formats, type)) { console.error(where + ': unsupported type ' + type); failures++; }
   else formats[type]++;
@@ -59,6 +62,7 @@ if (nonzero.length < 3 || Math.max(...answerPositions) - Math.min(...answerPosit
 console.log('Topics: ' + db.topics.length + '; questions: ' + db.questions.length);
 console.log('Formats: ' + JSON.stringify(formats) + '; difficulty: ' + JSON.stringify(levels) + '; passage-linked: ' + passageCount);
 console.log('Choice answer positions A-D: ' + answerPositions.join(', '));
+console.log('Difficulty: ' + JSON.stringify(Object.fromEntries(difficultyCounts)));
 for (const [name, count] of counts) console.log(' - ' + name + ': ' + count);
 if (failures) { console.error('Entrance-bank validation failed with ' + failures + ' issue(s).'); process.exit(1); }
 console.log('Entrance-bank structural validation passed.');
