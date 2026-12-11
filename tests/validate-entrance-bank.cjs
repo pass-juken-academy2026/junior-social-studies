@@ -28,6 +28,7 @@ for (const [index, q] of db.questions.entries()) {
   else levels[q.level]++;
   if (!difficultyCounts.has(q.difficulty)) { console.error(where + ': difficulty must be 基礎, 標準, or 応用'); failures++; }
   else difficultyCounts.set(q.difficulty, difficultyCounts.get(q.difficulty) + 1);
+  if (q.level !== q.difficulty) { console.error(where + ': displayed level (' + q.level + ') must match difficulty (' + q.difficulty + ')'); failures++; }
   const type = q.type || 'choice';
   if (!Object.hasOwn(formats, type)) { console.error(where + ': unsupported type ' + type); failures++; }
   else formats[type]++;
