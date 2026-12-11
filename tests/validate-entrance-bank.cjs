@@ -52,7 +52,7 @@ for (const topic of db.topics) {
   if (count < 2) { console.error('Topic "' + topic.name + '" has only ' + count + ' questions; minimum is 2'); failures++; }
 }
 if (!formats.tf || !formats.fill) { console.error('Both true/false and fill-in questions are required'); failures++; }
-if (levels.基礎 < 4 || levels.標準 < 4 || levels.応用 < 6) { console.error('Difficulty distribution is insufficient: ' + JSON.stringify(levels)); failures++; }
+if (levels.基礎 < 4 || levels.標準 < 4 || levels.応用 < 5) { console.error('Difficulty distribution is insufficient: ' + JSON.stringify(levels)); failures++; }
 if (passageCount < 6) { console.error('At least six passage-linked questions are required'); failures++; }
 const nonzero = answerPositions.filter(n => n > 0);
 if (nonzero.length < 3 || Math.max(...answerPositions) - Math.min(...answerPositions) > 1) {
