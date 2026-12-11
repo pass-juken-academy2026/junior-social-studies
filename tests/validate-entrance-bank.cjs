@@ -50,6 +50,11 @@ for (const [index, q] of db.questions.entries()) {
   }
   if (typeof q.ex !== 'string' || !q.ex.trim()) { console.error(where + ': missing explanation'); failures++; }
 }
+const compositionQuestion = db.questions.find(q => String(q.q || '').includes('人口の内訳を比較するとき'));
+if (!compositionQuestion || compositionQuestion.options?.[compositionQuestion.a] !== '人口構成比') {
+  console.error('Population composition comparisons must use population composition ratio, not population density.');
+  failures++;
+}
 for (const topic of db.topics) {
   const count = counts.get(topic.name) || 0;
   if (count < 2) { console.error('Topic "' + topic.name + '" has only ' + count + ' questions; minimum is 2'); failures++; }
