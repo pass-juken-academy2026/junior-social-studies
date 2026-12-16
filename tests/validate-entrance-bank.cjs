@@ -9,6 +9,12 @@ const topicNames = new Set(db.topics.map(t => t.name));
 if (topicNames.size !== db.topics.length) throw new Error('Topic names must be unique');
 const counts = new Map([...topicNames].map(name => [name, 0]));
 const prompts = new Set();
+const historyEvidenceQuestion = db.questions.find(q => String(q.q || '').includes('旅人の日記に市場のにぎわい'));
+if (!historyEvidenceQuestion || historyEvidenceQuestion.options?.[historyEvidenceQuestion.a] !== '誤り' || !String(historyEvidenceQuestion.ex || '').includes('村人全体の暮らしを代表するとは限らない')) {
+  console.error('History-source generalization question regression.');
+  failures++;
+}
+
 const formats = {choice:0, tf:0, fill:0};
 const difficultyCounts = new Map([['基礎',0],['標準',0],['応用',0]]);
 const levels = {基礎:0, 標準:0, 応用:0};
