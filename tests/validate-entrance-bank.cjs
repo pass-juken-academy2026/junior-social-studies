@@ -9,18 +9,41 @@ const topicNames = new Set(db.topics.map(t => t.name));
 if (topicNames.size !== db.topics.length) throw new Error('Topic names must be unique');
 const counts = new Map([...topicNames].map(name => [name, 0]));
 const prompts = new Set();
-const historyEvidenceQuestion = db.questions.find(q => String(q.q || '').includes('旅人の日記に市場のにぎわい'));
-if (!historyEvidenceQuestion || historyEvidenceQuestion.options?.[historyEvidenceQuestion.a] !== '誤り' || !String(historyEvidenceQuestion.ex || '').includes('村人全体の暮らしを代表するとは限らない')) {
-  console.error('History-source generalization question regression.');
-  failures++;
-}
-
 const formats = {choice:0, tf:0, fill:0};
 const difficultyCounts = new Map([['基礎',0],['標準',0],['応用',0]]);
 const levels = {基礎:0, 標準:0, 応用:0};
 const answerPositions = [0,0,0,0];
 let passageCount = 0;
 let failures = 0;
+const historyEvidenceQuestion = db.questions.find(q => String(q.q || '').includes('旅人の日記に市場のにぎわい'));
+if (!historyEvidenceQuestion || historyEvidenceQuestion.options?.[historyEvidenceQuestion.a] !== '誤り' || !String(historyEvidenceQuestion.ex || '').includes('村人全体の暮らしを代表するとは限らない')) {
+  console.error('History-source generalization question regression.');
+  failures++;
+}
+const semanticRevisionChecks = [
+  ['鎌倉幕府で、北条氏が将軍を補佐', '執権'],
+  ['国会・内閣・裁判所に権力を分け', '三つの機関が権力を分担し'],
+  ['市場で価格が果たす役割', '商品が不足しているか余っているか'],
+  ['次の出来事を古い順に並べたもの', 'ペリー来航→日米和親条約→大政奉還→廃藩置県']
+];
+for (const [promptPart, answerPart] of semanticRevisionChecks) {
+  const q = db.questions.find(item => String(item.q || '').includes(promptPart));
+  if (!q || !q.options?.[q.a]?.includes(answerPart)) {
+    console.error('Semantic-overlap revision missing or answer mismatch: ' + promptPart);
+    failures++;
+  }
+}
+const retiredPrompts = [
+  '二つの資料を比べるとき、最初に確認すること',
+  '需要が増え、供給量が変わらないとき',
+  '二つの資料から確実にいえることとして最も適切なのは'
+];
+for (const oldPrompt of retiredPrompts) {
+  if (db.questions.some(q => String(q.q || '').includes(oldPrompt))) {
+    console.error('Retired overlapping prompt remains: ' + oldPrompt);
+    failures++;
+  }
+}
 for (const [index, q] of db.questions.entries()) {
   const where = 'Question #' + (index + 1);
   if (!q || typeof q !== 'object' || Array.isArray(q)) { console.error(where + ': question must be an object'); failures++; continue; }
